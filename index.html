@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Malee Cakes - Order Online</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#2b1035;color:#fff;padding:12px;padding-bottom:90px}
+.top{text-align:center;background:linear-gradient(135deg,#7b2d8b,#e75480,#f7c948);padding:20px 10px;border-radius:18px}
+.top img{width:150px;height:150px;object-fit:cover;border-radius:50%;border:4px solid #f7c948}
+.top h1{margin:8px 0 0;font-size:34px;font-style:italic}
+.card{background:#fff;color:#222;border-radius:16px;padding:12px;margin-top:12px}
+select,input,textarea{width:100%;padding:11px;border-radius:10px;border:1.5px solid #ddd;margin-top:6px;font-size:15px}
+.addbtn{background:#7b2d8b;color:#fff;border:0;padding:11px;border-radius:10px;width:100%;margin-top:8px;font-weight:bold;font-size:15px}
+.cat{background:linear-gradient(90deg,#7b2d8b,#e75480);color:#fff;padding:10px;border-radius:10px;margin-top:14px;font-weight:bold}
+.item{padding:11px 0;border-bottom:1px solid #eee}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:34px;height:34px;border-radius:50%;border:0;background:#e75480;color:#fff;font-size:20px}
+.qty span{font-weight:bold;min-width:18px;text-align:center;font-size:17px}
+.price{color:#7b2d8b;font-weight:bold}
+.total{background:#f7c948;color:#000;font-weight:bold;text-align:center;padding:12px;border-radius:12px;margin-top:12px;line-height:1.7}
+.send{width:100%;background:#25D366;color:#fff;border:0;padding:16px;border-radius:14px;font-size:18px;font-weight:bold;margin-top:10px}
+.call{width:100%;background:#7b2d8b;color:#fff;border:0;padding:14px;border-radius:14px;font-size:17px;font-weight:bold;margin-top:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px}
+.tabs button{padding:12px 4px;border:0;border-radius:10px;background:#fff;color:#7b2d8b;font-weight:bold}
+.tabs button.active{background:#f7c948;color:#000}
+summary{font-weight:bold;cursor:pointer;padding:6px 0}
+</style>
+</head>
+<body>
+<div class="top">
+<img src="https://i.postimg.cc/kGGqNNfK/IMG-20261223-WA2378.jpg">
+<h1 id="compName">Malee Cakes</h1>
+<p>🎂 Birthday | Wedding | Surprise Events 🎉</p>
+<p id="repInfo"></p>
+</div>
+
+<div class="tabs">
+<button id="tabAll" class="active" onclick="setTab('All')">🎂 ALL</button>
+<button id="tabCake" onclick="setTab('Cake')">🍰 CAKES</button>
+<button id="tabEvent" onclick="setTab('Event')">🎉 EVENTS</button>
+</div>
+
+<div class="card">
+<input id="search" placeholder="🔍 Search cake / item..." oninput="renderItems()">
+<div id="list"></div>
+</div>
+
+<div class="card">
+<h3>📅 Booking Details</h3>
+<label>Event එක මොකක්ද?</label>
+<select id="eventType">
+<option>🎂 Birthday</option>
+<option>💍 Wedding</option>
+<option>💑 Anniversary</option>
+<option>👶 Baby Shower</option>
+<option>🎓 Graduation</option>
+<option>🎉 Surprise Event</option>
+<option>🏢 Office / Party</option>
+<option>🍞 Normal Order</option>
+</select>
+<label>📅 Date එක</label>
+<input id="eventDate" type="date">
+<label>🕐 Time එක</label>
+<input id="eventTime" type="time">
+<label>🍰 Cake Flavour</label>
+<select id="flavour">
+<option>Chocolate</option><option>Vanilla</option><option>Butter Cake</option>
+<option>Red Velvet</option><option>Coffee</option><option>Strawberry</option>
+<option>Fruit Cake</option><option>Eggless</option>
+</select>
+<label>⚖️ Cake Weight</label>
+<select id="weight">
+<option>500g</option><option>1kg</option><option>1.5kg</option>
+<option>2kg</option><option>3kg</option><option>5kg+</option>
+</select>
+<label>✍️ Cake එක උඩ ලියන්න ඕනේ නම / Message එක</label>
+<input id="cakeMsg" placeholder="e.g. Happy Birthday Nimal">
+<label>🎨 Design එක ගැන විස්තර</label>
+<textarea id="design" rows="3" placeholder="e.g. Pink colour, unicorn theme, photo එකක් දාන්න ඕනේ"></textarea>
+</div>
+
+<div class="card">
+<h3>👤 ඔයාගේ විස්තර</h3>
+<input id="cusName" placeholder="Name">
+<input id="cusPhone" placeholder="Phone / WhatsApp number">
+<label>🚚 Delivery ද, Pickup ද?</label>
+<select id="delivery" onchange="calc()">
+<option value="Pickup">🏪 Pickup - ඇවිත් ගන්නවා</option>
+<option value="Delivery">🚚 Delivery - ගෙදරට ගෙනත් දෙන්න</option>
+</select>
+<input id="address" placeholder="Delivery address එක">
+<input id="deliveryFee" type="number" value="0" placeholder="Delivery fee Rs." oninput="calc()">
+</div>
+
+<div class="total" id="total"></div>
+<button class="send" onclick="sendOrder()">📲 WhatsApp එකෙන් ORDER කරන්න</button>
+<button class="call" onclick="window.location.href='tel:0704800412'">📞 Call කරන්න - 070 480 0412</button>
+<p style="text-align:center">Order එක දැම්මම අපි call කරලා confirm කරනවා 🙏<br>Advance එකක් දාලා date එක book කරගන්න පුළුවන්</p>
+<p style="text-align:center;font-size:13px;opacity:.8">
+🖥️ Powered by <b>System Point LK</b> | 📲 076-9847245<br>
+ඔයාගේ cake business එකටත් මේ වගේ එකක් ඕනෙද?
+</p>
+
+<div class="card" style="display:none">
+<details>
+<summary>⚙️ Shop Settings (අයිතිකරුට විතරයි)</summary>
+<label>Shop Name</label>
+<input id="sCompany">
+<label>Phone</label>
+<input id="sPhone">
+<label>Order යන WhatsApp Number එක</label>
+<input id="sWhatsApp">
+<button class="addbtn" onclick="saveSettings()">💾 SAVE SETTINGS</button>
+<hr>
+<b>➕ Add New Item</b>
+<input id="iName" placeholder="Item name">
+<input id="iPrice" type="number" placeholder="Price Rs.">
+<select id="iCat">
+<option>BIRTHDAY CAKES</option><option>WEDDING CAKES</option>
+<option>CUPCAKES & SWEETS</option><option>BAKER ITEMS</option>
+<option>SURPRISE EVENTS</option><option>OTHER</option>
+</select>
+<button class="addbtn" onclick="addItem()">+ ADD ITEM</button>
+</details>
+</div>
+
+<script>
+const groups=[
+["BIRTHDAY CAKES",[
+ ["Chocolate Cake - 500g",3500],["Chocolate Cake - 1kg",6500],
+ ["Butter Cake - 500g",3000],["Butter Cake - 1kg",5500],
+ ["Red Velvet Cake - 1kg",7500],["Photo Cake - 1kg",8000],
+ ["Theme Cake - 1kg (Cartoon)",8500],["Number Cake",9000],
+ ["Bento Cake - 300g",2500]]],
+["WEDDING CAKES",[
+ ["Wedding Cake - 1kg",8000],["Wedding Structure - 3 Tier",45000],
+ ["Wedding Structure - 5 Tier",75000],["Rich Cake Pieces - 100pcs",25000],
+ ["Wedding Cupcakes - 50pcs",15000]]],
+["CUPCAKES & SWEETS",[
+ ["Cupcake - 1pc",350],["Cupcakes - 6pcs Box",2000],
+ ["Cupcakes - 12pcs Box",3800],["Brownies - 6pcs",1800],
+ ["Donuts - 6pcs",1500],["Macarons - 6pcs",2400],
+ ["Cake Pops - 6pcs",1500]]],
+["BAKER ITEMS",[
+ ["Fish Bun - 1pc",150],["Egg Bun - 1pc",150],["Sausage Bun - 1pc",200],
+ ["Chicken Roll - 1pc",250],["Fish Roll - 1pc",200],
+ ["Vegetable Roti - 1pc",150],["Egg Roti - 1pc",200],
+ ["Sandwich - 1pc",250],["Short Eats Platter - 20pcs",4500],
+ ["Party Platter - 50pcs",10000],["Bread Loaf",250],
+ ["Butter Cake Slice",200]]],
+["SURPRISE EVENTS",[
+ ["Balloon Decoration",15000],["Flower Bouquet",5000],
+ ["Gift Box",7500],["Chocolate Bouquet",6500],
+ ["Teddy Bear + Cake Package",12000],
+ ["Surprise Room Decoration",25000],
+ ["Car Decoration",10000],["Fireworks / Sparkler Set",3500],
+ ["Photo Frame + Cake Package",9500]]]
+];
+let extra=JSON.parse(localStorage.getItem("malee_extra")||"[]");
+let settings=JSON.parse(localStorage.getItem("malee_settings")||'{"company":"Malee Cakes","phone":"070 480 0412","whatsapp":"94704800412"}');
+let products=[];
+groups.forEach(g=>g[1].forEach(p=>products.push({cat:g[0],name:p[0],price:p[1]})));
+extra.forEach(p=>products.push(p));
+let qtys=products.map(()=>0);
+let tab="All";
+
+function saveAll(){
+ localStorage.setItem("malee_extra",JSON.stringify(extra));
+ localStorage.setItem("malee_settings",JSON.stringify(settings));
+}
+function applySettings(){
+ document.getElementById("compName").innerText=settings.company;
+ document.getElementById("repInfo").innerText="📲 "+settings.phone;
+ document.title=settings.company+" - Order Online";
+ document.getElementById("sCompany").value=settings.company;
+ document.getElementById("sPhone").value=settings.phone;
+ document.getElementById("sWhatsApp").value=settings.whatsapp;
+}
+function saveSettings(){
+ settings={
+  company:document.getElementById("sCompany").value.trim()||"Malee Cakes",
+  phone:document.getElementById("sPhone").value.trim(),
+  whatsapp:document.getElementById("sWhatsApp").value.replace(/[^0-9]/g,"")
+ };
+ saveAll();applySettings();alert("Settings save වුණා ✅");
+}
+function setTab(t){
+ tab=t;
+ ["All","Cake","Event"].forEach(x=>
+  document.getElementById("tab"+x).className=(x==t?"active":""));
+ renderItems();
+}
+function inTab(p){
+ if(tab=="All")return true;
+ if(tab=="Cake")return p.cat.includes("CAKE")||p.cat.includes("CUPCAKE");
+ if(tab=="Event")return p.cat.includes("SURPRISE")||p.cat.includes("WEDDING");
+ return true;
+}
+function renderItems(){
+ let q=(document.getElementById("search").value||"").toLowerCase();
+ let html="",lastCat="";
+ products.forEach((p,i)=>{
+  if(!inTab(p))return;
+  if(q&&!p.name.toLowerCase().includes(q))return;
+  if(p.cat!==lastCat){html+=`<div class="cat">${p.cat}</div>`;lastCat=p.cat;}
+  html+=`<div class="item"><div class="row">
+  <div style="flex:1"><b>${p.name}</b><br>
+  <span class="price">Rs. ${p.price.toLocaleString()}</span></div>
+  <div class="qty"><button onclick="chg(${i},-1)">-</button>
+  <span id="q${i}">${qtys[i]}</span>
+  <button onclick="chg(${i},1)">+</button></div></div></div>`;
+ });
+ document.getElementById("list").innerHTML=html||"Item එක හම්බුණේ නෑ";
+ calc();
+}
+function addItem(){
+ let n=document.getElementById("iName").value.trim();
+ if(!n)return alert("Type the item name");
+ let item={cat:document.getElementById("iCat").value,name:n,
+  price:+document.getElementById("iPrice").value||0};
+ extra.push(item);products.push(item);qtys.push(0);
+ saveAll();renderItems();
+ document.getElementById("iName").value="";
+ document.getElementById("iPrice").value="";
+ alert("Item added ✅ "+n);
+}
+function chg(i,d){
+ qtys[i]=Math.max(0,qtys[i]+d);
+ let el=document.getElementById("q"+i);
+ if(el)el.innerText=qtys[i];
+ calc();
+}
+function totals(){
+ let items=0,gross=0;
+ products.forEach((p,i)=>{items+=qtys[i];gross+=qtys[i]*p.price;});
+ let fee=document.getElementById("delivery").value=="Delivery"
+  ?(+document.getElementById("deliveryFee").value||0):0;
+ return {items,gross,fee,net:gross+fee};
+}
+function calc(){
+ let t=totals();
+ document.getElementById("total").innerHTML=
+ `Items: ${t.items}<br>Sub Total: Rs. ${t.gross.toLocaleString()}<br>`+
+ (t.fee?`Delivery: Rs. ${t.fee.toLocaleString()}<br>`:"")+
+ `TOTAL: Rs. ${t.net.toLocaleString()}`;
+}
+function sendOrder(){
+ let t=totals();
+ if(!t.items)return alert("මුලින් item එකක් තෝරන්න 🎂");
+ let name=document.getElementById("cusName").value.trim();
+ let phone=document.getElementById("cusPhone").value.trim();
+ let date=document.getElementById("eventDate").value;
+ if(!name)return alert("ඔයාගේ නම දාන්න");
+ if(!phone)return alert("Phone number එක දාන්න");
+ if(!date)return alert("Date එක තෝරන්න 📅");
+ let msg=`*NEW ORDER - ${settings.company}* 🎂\n\n`;
+ msg+=`🎉 Event: ${document.getElementById("eventType").value}\n`;
+ msg+=`📅 Date: ${date}\n`;
+ msg+=`🕐 Time: ${document.getElementById("eventTime").value||"-"}\n\n`;
+ msg+=`*ITEMS:*\n`;
+ let last="";
+ products.forEach((p,i)=>{
+  if(qtys[i]>0){
+   if(p.cat!==last){msg+=`\n*${p.cat}*\n`;last=p.cat;}
+   msg+=`• ${p.name} x ${qtys[i]} = Rs. ${(qtys[i]*p.price).toLocaleString()}\n`;
+  }
+ });
+ msg+=`\n🍰 Flavour: ${document.getElementById("flavour").value}`;
+ msg+=`\n⚖️ Weight: ${document.getElementById("weight").value}`;
+ let cakeMsg=document.getElementById("cakeMsg").value.trim();
+ if(cakeMsg)msg+=`\n✍️ Cake Message: ${cakeMsg}`;
+ let design=document.getElementById("design").value.trim();
+ if(design)msg+=`\n🎨 Design: ${design}`;
+ msg+=`\n\nSub Total: Rs. ${t.gross.toLocaleString()}`;
+ if(t.fee)msg+=`\nDelivery: Rs. ${t.fee.toLocaleString()}`;
+ msg+=`\n*TOTAL: Rs. ${t.net.toLocaleString()}*`;
+ msg+=`\n\n👤 Name: ${name}\n📲 Phone: ${phone}`;
+ msg+=`\n🚚 ${document.getElementById("delivery").value}`;
+ let addr=document.getElementById("address").value.trim();
+ if(addr)msg+=`\n📍 Address: ${addr}`;
+ msg+=`\n\nකරුණාකර confirm කරන්න 🙏`;
+ window.open("https://wa.me/"+settings.whatsapp+"?text="+encodeURIComponent(msg),"_blank");
+}
+renderItems();applySettings();
+</script>
+</body>
+</html>
